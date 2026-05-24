@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>给姐姐的信</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #FBF2E3;
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            transition: background-image 0.6s ease-in-out;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* 信件模式 */
+        body.letter-mode {
+            overflow-y: auto;
+            display: block;
+            /* 信件模式下背景图不再显示，改用纯色底（在 .letter-container 设置） */
+        }
+
+        /* 底部文案 */
+        .text-container {
+            position: absolute;
+            bottom: 8vh;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 30;
+            text-align: center;
+            pointer-events: none;
+            width: 90%;
+            max-width: 600px;
+            padding: 0 20px;
+        }
+
+        .random-text {
+            display: inline-block;
+            text-align: left;
+            text-indent: 2em;
+            color: #4A342A;
+            font-size: 1.3rem;
+            font-weight: 400;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+            opacity: 0.95;
+            transition: opacity 0.4s ease;
+            word-wrap: break-word;
+            word-break: break-word;
+        }
+
+        /* 按钮区域 */
+        .button-wrapper {
+            position: absolute;
+            top: 60%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .magic-button {
+            width: 80px;
+            height: 80px;
+            border-radius: 70%;
+            /* 半透明粉白底色，轻质感 */
+            border: 2px solid #F4B6BE;
+            background-color: rgba(255, 221, 225, 0.25);
+            /* #FFDDE1 半透明 */
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            color: #ffffff;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            outline: none;
+            box-shadow: 0 4px 20px rgba(238, 156, 167, 0.25);
+            user-select: none;
+        }
+
+        .magic-button:hover {
+            background-color: rgba(244, 182, 190, 0.4);
+            /* #F4B6BE 半透明 */
+            border-color: #EE9CA7;
+            box-shadow: 0 6px 28px rgba(238, 156, 167, 0.4);
+            transform: scale(1.05);
+        }
+
+        .magic-button:active {
+            transform: scale(0.95);
+        }
+
+        .button-hint {
+            color: #E88A96;
+            /* 柔粉色文字 */
+            font-size: 0.9rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+            white-space: nowrap;
+        }
+
+        /* 信件容器 - 底色使用 #FFF5E8 */
+        .letter-container {
+            display: none;
+            width: 100%;
+            min-height: 100vh;
+            padding: 8vh 10vw 20vh;
+            background-color: #FFF5E8;
+            /* 温暖米粉色 */
+            color: #4a4a4a;
+            /* 深灰文字，保证可读性 */
+            line-height: 1.9;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            flex-direction: column;
+            align-items: center;
+            /* 去除之前的深色遮罩，保留极轻微的内阴影增加层次 */
+            box-shadow: inset 0 0 80px rgba(238, 156, 167, 0.08);
+        }
+
+        body.letter-mode .letter-container {
+            display: flex;
+        }
+
+        body.letter-mode .button-wrapper,
+        body.letter-mode .text-container {
+            display: none;
+        }
+
+        .letter-content {
+            max-width: 600px;
+            width: 100%;
+            word-break: break-word;
+            margin-bottom: 40px;
+            color: #4a342a;
+
+            .letter-content p {
+                text-indent: 2em;
+                /* 首行缩进两个中文字符 */
+                margin-bottom: 0.8em;
+                /* 段落间距，可选 */
+            }
+
+            .letter-content p.signature {
+                text-indent: right;
+                text-indent: 0;
+            }
+        }
+
+        /* 信件底部的重启按钮区域 */
+        .letter-restart {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 768px) {
+            .magic-button {
+                width: 60px;
+                height: 60px;
+                font-size: 1.2rem;
+            }
+
+            .random-text {
+                font-size: 1rem;
+            }
+
+            .letter-container {
+                padding: 6vh 6vw 20vh;
+                font-size: 1rem;
+            }
+
+            .button-hint {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- 底部文案 -->
+    <div class="text-container">
+        <p class="random-text" id="textDisplay"></p>
+    </div>
+
+    <!-- 中心按钮 -->
+    <div class="button-wrapper">
+        <span class="button-hint">解锁下一天</span>
+        <button class="magic-button" id="refreshBtn" title="解锁下一天">✦</button>
+    </div>
+
+    <!-- 信件区域 -->
+    <div class="letter-container" id="letterContainer">
+        <div class="letter-content" id="letterContent"></div>
+        <div class="letter-restart">
+            <button class="magic-button" id="restartBtn" title="回忆每一天">✦</button>
+            <span class="button-hint">回忆每一天</span>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 🌸 你的素材（替换这里）🌸 ====================
+        const wallpapers = [
+            'image/1.jpg', 'image/2.jpg', 'image/3.jpg', 'image/4.jpg', 'image/5.jpg',
+            'image/6.jpg', 'image/7.jpg', 'image/8.jpg', 'image/9.jpg'
+        ];
+
+        const sentences = [
+            '为了即将到来的、自十八岁夏天后的第一次见面，必须做好充足的礼物准备！<br><p style="text-align:right;">——2025.10.30',
+            '千千姐应该愿意读这些诗吧？<br><p style="text-align:right;">——2025.11.2',
+            '在鲁迅公园捡到了秋天的第一片枫叶，等见面时我们俩就等了你一个秋天。<br><p style="text-align:right;">——2025.11.14<br><p style="text-indent: 2em; margin-bottom: 0;">不止秋天，还有冬天和春天。<br><p style="text-align:right;">——2026.3.21',
+            '于是我每周读几首诗，去公园带回几片好看的叶子，想着你，便觉得离见面又近了一天。<br><p style="text-align:right;">——2025.12.6',
+            '“世间所有的相遇，都是久别重逢。”',
+            '俗话说“爱人如养花”，好吧，那我就说爱人如给书上贴叶子，只是做着这些小事，便觉得迎来了一周内最平静充实的时刻。你会喜欢吗，姐姐？<br><p style="text-align:right;">——2026.3.7',
+            '千千姐说也要问问小董哥，天呐，没人懂集结3/7，有人懂吗！<br><p style="text-align:right;">——2026.3.17',
+            '上海这几天一直在下雨，这是南方的梅雨季吗？此刻南京的你也在撑伞吗，姐姐？<br><p style="text-align:right;">——2026.3.24',
+            '理论上书是按顺序看的，实际上翻到哪页读哪页，好吧，那很自由了。<br><p style="text-align:right;">——2026.3.30',
+            '其实一直都想贴花的，但是不像叶子好捡好清洗，花太麻烦了，我又不敢摘，捡回来的两朵一压又感觉很丑。我决定购入一些贴纸。<br><p style="text-align:right;">——2026.4.2',
+            '好怀念高二的周六晚上用老年机给你打电话的时候。因为拿的是老年机，所以打扰的理直气壮。从前的车马都很慢……<br><p style="text-align:right;">——2026.4.5',
+            '感觉见面前无法把这本书读完了。好吧，那见面礼物只能当做毕业礼物送了。<br><p style="text-align:right;">——2026.4.19',
+            '<p style="text-indent: 2em; margin-bottom: 0;">如果命运让我们相遇，那么你的存在便是我们再次见面的全部意义。</p><p style="text-align: right; display: inline-block; width: 100%; margin-top: 0;">——2026.4.28</p><p style="text-indent: 2em; margin-bottom: 0;">我好喜欢这句话，天呐我怎么能说出这么浪漫的话。见面倒计时……</p><p style="text-align: right; display: inline-block; width: 100%; margin-top: 0;">——2026.4.29</p>',
+            '见面啦！<br><p style="text-align:right;">——2026.4.30',
+            '下一次见面是什么时候呢？<br><p style="text-align:right;">——2026.5.6',
+            '这本诗集快要被我看完了，等翻到最后一页就动笔给你写信吧！<br><p style="text-align:right;">——2026.5.10',
+            '今天探店了丽娟姐推荐的“吓班”，帮她要到了老板小姐姐的祝福视频，看见她激动幸福我感觉太值了！<br><p style="text-align:right;">——2026.6.17',
+            '今天你研究生毕业答辩，我千村调查面试，希望一切顺利呀，姐姐～<br><p style="text-align:right;">——2026.5.18',
+            '嘻嘻，我面试过啦！不愧是被厦大博士生祝福过的人，天呐好幸福。<br><p style="text-align:right;">——2026.5.21',
+            '<p style="text-indent: 2em; margin-bottom: 0;">姐姐，大概是由于我创作礼物过程中花的时间和精力，我觉得你对我很重要。</p><p style="text-align: right; display: inline-block; width: 100%; margin-top: 0;">——2026.5.24</p><p style="text-indent: 2em; margin-bottom: 0;">哎呀我昨晚写的话好矫情，算了还是保存吧，但其实我是个文静腼腆内向害羞的小女孩，这么说情绪有点太汹涌了。我换一句吧。<br><p style="text-indent: 2em; margin-bottom: 0;">丽娟姐呀，你对我产生了积极意义。</p><p style="text-align: right; display: inline-block; width: 100%; margin-top: 0;">——2026.5.25</p>',
+            '“未被表达的情绪永远不会消失，它们只是被活埋了，有朝一日会以更丑陋的方式爆发出来。”<br><p style="text-align:right;">——弗洛伊德',
+            '“向外张望的人在做梦，向内审视的人才是清醒的。”',
+            '“好人的内核，是一个疲倦的灵魂。<br><p style="text-align:right;">——卡伦·霍妮《我们内心的冲突》',
+            '“我们在这里稍停片刻，人生是一片原野，其间有风穿过，故事时而狭窄，时而辽阔。”<br><p style="text-align:right;">——杜布拉夫卡·乌格雷西奇',
+            '“建构自我的过程及其成果总是来得过于缓慢。人始终落后于其自身。”<br><p style="text-align:right;">——苏珊·桑塔格《土星照命》',
+            '<p style="text-indent: 2em; margin-bottom: 0;">你是一个不断成长、寻求真理的人，所以你总是在寻找下一个更好的自己。<br><p style="text-indent: 2em; margin-bottom: 0;">或许一段混乱又困惑的时期是天生不墨守成规者的必经之路。痛苦、孤独、自我怀疑、悲伤和内心冲突都是意识扩张的表现。你的体内蕴藏着无限的发展潜力，你必须将其释放出来，否则它就会腐烂，由内而外地将你吞噬。</p><p style="text-align: right; display: inline-block; width: 100%; margin-top: 0;">——伊米·洛《你的敏感就是你的天赋》</p>',
+            '“你还记得吗？那次我们以为自己正坐在深渊边上，结果发现脚下是条平坦的大路。现在的处境，说不定也是这样。”<br><p style="text-align:right;">——亨利克·显克微支《灯塔看守人》',
+            '“我们在一起的时候，天气更好，白昼也更长，就连雨水都是温暖的。”<br><p style="text-align:right;">——珍妮特·温特森《写在身体上》',
+            '“坐在你身边看云。”<br><p style="text-align:right;">——佩索阿',
+            '“你身上的幸福，犹如新叶上的春天。”<br><p style="text-align:right;">——博尔赫斯',
+            '“直起腰，我看见蓝色的海和白帆。”<br><p style="text-align:right;">——米沃什。',
+            '“你当像鸟飞往你的山。”',
+            '“人间有味是清欢。”',
+        ];
+
+        const letterText = `
+        <p style="text-indent:0;">致千千姐：</p>
+        <p>见字如面 展信舒颜。</p>
+        <p>最开始想着要给你准备一个久别重逢的见面礼，灵机一动想着送你一本书，又一动想着要捡一些树叶贴进去，再一动想着要给你写一些话，还一动想着把你的照片做成冰箱贴，最后一动打算直接给你搭个网站。</p>
+        <p>于是从读诗开始，到写随笔，收集喜欢的句子，逛公园，拣树叶，设计冰箱贴，从零开始学习网站搭建……一点一点干下来，竟然已经过了快一年。想起我们相识的那个盛夏，再到今年初夏南京的胜利会师，不禁感慨时间过得真快。</p>
+            
+        <p>还记得古坡星月满天的夜晚，我和秋葵姐坐在你宿舍床上，那是我们第一次夜聊。我们聊到你擅长去感受别人的天赋，提供情绪价值的习惯，无私善良的付出。月华如水。黑暗中，地板上的清辉映在你的身上，清冽的朦胧里，我看到慰藉这世间一切不安的月影。</p>
+        <p>姐姐，从那时起，我就觉得你像月亮。温柔的光晕下，藏着一颗坚韧又皎洁的心。</p>
+        <p>后来，在我们分别后的很多深夜里，月色抚慰了我一周上六天学的疲惫，照亮我努力前行的路。只是因为看见你月亮似的航行，在高空，在远方，我也情不自禁被吸引，想要去到更开阔的地方。直到最后，听老爸说你考到厦大读博，此时已高考上岸的我，站在人生的旷野上，再一次看见圆月升起——冲出大山，抛开云层，直往那碧蓝的大海上去。我情不自禁感到欣慰，感到自豪，和喜子书杨叔他们一样。从西到东，从北到南，月光一路铺过来，照彻所有的拼搏和汗水。</p>
+        <p>丽娟姐，你是多少人心中的骄傲。</p>
+        
+        <p>今年五一见到你，坐在你的电动车后座，梧桐在眼前接连不断的生长，鼻尖是你淡淡的发香，我们听着歌，再一次谈到你感受他人的天赋……有句话突然浮现在我心头——一个能够升起月亮的身体，必然驮住了无数次日落。</p>
+
+        <p>从南京回来后，我和小董哥说要给你俩送礼物，他说先给娟姐送吧，她看着可疲惫了。</p>
+        <p>除了医学生本来就繁忙辛苦的工作，我觉得你还做了很多额外的“情绪劳动”——那些看不见的、维系周围人情绪稳定的付出。你一直在做这件事，而且做得太好了，好到提供情绪价值成了一种下意识的习惯，好到自觉把自己的感性排在所有秩序和理性之外，好到让很多人忘记你晓月初生前的“日落”。</p>
+        <p>姐姐，我真心的希望你能有耐心对待自己，把自己也放进“需要被照顾”的习惯里。伍尔夫说人不应该是插在花瓶里供人观赏的静物，而是蔓延在草原上随风起舞的韵律。月华如水，沐浴世间万物，可否分自己一缕光辉？</p>
+            
+        <p>爱自己是终生浪漫的开始。明月流光之时，希望你也找到了自己的浪漫。</p>
+            
+        <p>古坡绿草连天，南京梧桐疯长，我们还会有很多夏天。</p>
+        <p style="text-align:right;">
+            小美<br>
+            写于2026年5月</p>`;
+
+        // ==================== 工具函数 ====================
+        function shuffleArray(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        // ==================== 状态管理 ====================
+        const bodyEl = document.body;
+        const textDisplay = document.getElementById('textDisplay');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const letterContainer = document.getElementById('letterContainer');
+        const letterContent = document.getElementById('letterContent');
+
+        let wallpaperIndex = 0;
+        let sentenceQueue = [];
+        let sentencePointer = 0;
+        let isLetterMode = false;
+
+        function initNormalMode() {
+            wallpaperIndex = 0;
+            bodyEl.style.backgroundImage = `url('${wallpapers[wallpaperIndex]}')`;
+            bodyEl.style.setProperty('--bg-image', `url('${wallpapers[wallpaperIndex]}')`);
+            sentenceQueue = shuffleArray(sentences);
+            textDisplay.innerHTML = sentenceQueue[0];
+            sentencePointer = 1;
+            isLetterMode = false;
+            bodyEl.classList.remove('letter-mode');
+            window.scrollTo(0, 0);
+        }
+
+        function enterLetterMode() {
+            isLetterMode = true;
+            bodyEl.classList.add('letter-mode');
+            letterContent.innerHTML = letterText;
+            window.scrollTo(0, 0);
+        }
+
+        refreshBtn.addEventListener('click', () => {
+            if (isLetterMode) return;
+            wallpaperIndex = (wallpaperIndex + 1) % wallpapers.length;
+            bodyEl.style.backgroundImage = `url('${wallpapers[wallpaperIndex]}')`;
+            bodyEl.style.setProperty('--bg-image', `url('${wallpapers[wallpaperIndex]}')`);
+            if (sentencePointer < sentenceQueue.length) {
+                textDisplay.innerHTML = sentenceQueue[sentencePointer];
+                sentencePointer++;
+            } else {
+                enterLetterMode();
+            }
+        });
+
+        restartBtn.addEventListener('click', () => {
+            initNormalMode();
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && !isLetterMode) {
+                e.preventDefault();
+                refreshBtn.click();
+            }
+        });
+
+        // 首次加载
+        initNormalMode();
+    </script>
+</body>
+
+</html>
