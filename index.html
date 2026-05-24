@@ -232,6 +232,12 @@
             'image/1.jpg', 'image/2.jpg', 'image/3.jpg', 'image/4.jpg', 'image/5.jpg',
             'image/6.jpg', 'image/7.jpg', 'image/8.jpg', 'image/9.jpg'
         ];
+        
+        // 预加载图片，防止点击切换时出现白屏加载或者卡顿的情况
+        wallpapers.forEach((imgUrl) => {
+            const img = new Image();
+            img.src = imgUrl;
+        });
 
         const sentences = [
             '为了即将到来的、自十八岁夏天后的第一次见面，必须做好充足的礼物准备！<br><p style="text-align:right;">——2025.10.30',
