@@ -157,18 +157,18 @@
             word-break: break-word;
             margin-bottom: 40px;
             color: #4a342a;
+        }
 
-            .letter-content p {
-                text-indent: 2em;
-                /* 首行缩进两个中文字符 */
-                margin-bottom: 0.8em;
-                /* 段落间距，可选 */
-            }
+        .letter-content p {
+            text-indent: 2em;
+            /* 首行缩进两个中文字符 */
+            margin-bottom: 0.8em;
+            /* 段落间距，可选 */
+        }
 
-            .letter-content p.signature {
-                text-indent: right;
-                text-indent: 0;
-            }
+        .letter-content p.signature {
+            text-align: right;
+            text-indent: 0;
         }
 
         /* 信件底部的重启按钮区域 */
@@ -239,7 +239,7 @@
             'https://cdn.jsdelivr.net/gh/XMirabelle/XMirabelle.github.io@main/image/8.jpg',
             'https://cdn.jsdelivr.net/gh/XMirabelle/XMirabelle.github.io@main/image/9.jpg'
         ];
-        
+
         // 预加载图片，防止点击切换时出现白屏加载或者卡顿的情况
         wallpapers.forEach((imgUrl) => {
             const img = new Image();
@@ -284,7 +284,7 @@
 
         const letterText = `
         <p style="text-indent:0;">致千千姐：</p>
-        <p>见字如面 展信舒颜。</p>
+        <p>见字如面， 展信舒颜。</p>
         <p>最开始想着要给你准备一个久别重逢的见面礼，灵机一动想着送你一本书，又一动想着要捡一些树叶贴进去，再一动想着要给你写一些话，还一动想着把你的照片做成冰箱贴，最后一动打算直接给你搭个网站。</p>
         <p>于是从读诗开始，到写随笔，收集喜欢的句子，逛公园，拣树叶，设计冰箱贴，从零开始学习网站搭建……一点一点干下来，竟然已经过了快一年。想起我们相识的那个盛夏，再到今年初夏南京的胜利会师，不禁感慨时间过得真快。</p>
             
